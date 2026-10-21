@@ -24,7 +24,7 @@ const { credentialMode } = await import(compiledApi.href);
 const compiledSchema = new URL('../node_modules/.cache/channels-tests/schema.mjs', import.meta.url);
 await build({ entryPoints: [fileURLToPath(new URL('../src/schema.ts', import.meta.url))],
   outfile: fileURLToPath(compiledSchema), bundle: true, platform: 'node', format: 'esm' });
-const { availableProviders, providers } = await import(compiledSchema.href);
+const { availableProviders, providerKey, providers } = await import(compiledSchema.href);
 const channel = id => ({ id, type: 'EMAIL', provider: 'SMTP', enabled: false, settings: {}, secretRef: null });
 const response = (config, data) => ({ config, data, status: 200, statusText: 'OK', headers: {} });
 const deferred = () => { let resolve; const promise = new Promise(r => { resolve = r; }); return { promise, resolve }; };
@@ -48,7 +48,13 @@ test('new channel options exclude existing types regardless of activation or cre
     { type: 'WEBHOOK', enabled: true }];
   assert.deepEqual(availableProviders(existing).map(p => p.type), ['WHATSAPP', 'PUSH', 'IN_APP']);
   assert.equal(availableProviders(providers).length, 0);
-  assert.equal(availableProviders([]).length, 6);
+  assert.equal(availableProviders([]).length, 7);
+});
+
+test('one email channel per tenant: an existing email channel hides both SMTP and SendGrid', () => {
+  const emailOptions = availableProviders([]).filter(p => p.type === 'EMAIL').map(providerKey);
+  assert.deepEqual(emailOptions, ['EMAIL:SMTP', 'EMAIL:SENDGRID']);
+  assert.equal(availableProviders([{ type: 'EMAIL' }]).filter(p => p.type === 'EMAIL').length, 0);
 });
 
 test('duplicate create conflicts refresh channels and explain how to reuse the existing channel', async () => {
