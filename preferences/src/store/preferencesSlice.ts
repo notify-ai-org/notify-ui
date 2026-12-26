@@ -24,6 +24,7 @@ const slice = createSlice({
       state.totalElements = payload.totalElements; state.loading = false;
       // The open recipient stays selected even when it is not on the current page.
       if (!state.selected) state.selected = payload.records[0] ?? null;
+      else state.selected = payload.records.find(r => r.subjectId === state.selected?.subjectId) ?? state.selected;
     },
     listFailed(state, { payload }: PayloadAction<{ requestId: string; message: string }>) {
       if (state.listRequestId !== payload.requestId) return;
@@ -37,6 +38,7 @@ const slice = createSlice({
     },
     removed(state, { payload }: PayloadAction<string>) {
       state.records = state.records.filter(r => r.subjectId !== payload);
+      state.totalElements = Math.max(0, state.totalElements - 1);
       if (state.selected?.subjectId === payload) state.selected = state.records[0] ?? null;
       state.notice = 'Preferences removed. This recipient now follows your channel policy.'; state.revision += 1;
     },
@@ -74,8 +76,14 @@ export const mutatePreference = (command: Mutation): PreferencesThunk<Promise<bo
       // A new recipient may belong on another page; reload so the list reflects the server order.
       if (command.created) await dispatch(loadPreferences());
     } else {
-      await deletePreference(command.subjectId);
+      const record = getState().preferences.selected?.subjectId === command.subjectId ? getState().preferences.selected
+        : getState().preferences.records.find(r => r.subjectId === command.subjectId);
+      if (!record) throw new Error('Load the current preference before deleting');
+      await deletePreference(command.subjectId, record.revision);
       dispatch(a.removed(command.subjectId));
+      if (getState().preferences.page > 0 && !getState().preferences.records.length) {
+        dispatch(a.setPage(getState().preferences.page - 1));
+      } else await dispatch(loadPreferences());
     }
     return true;
   } catch (error) {

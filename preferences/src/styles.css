@@ -11,3 +11,15 @@
 .page-btn.active{border-color:#6b5f22;color:#ead569}
 .page-btn:disabled{opacity:.45;cursor:default}
 .pager:empty,.pager:not(:has(.pagination)){display:none}
+
+.preference-scope { margin: 18px 0; padding: 18px; border: 1px solid var(--border, #ddd); border-radius: 10px; }
+.preference-scope > summary { cursor: pointer; font-weight: 650; margin-bottom: 14px; }
+.calendar-editor { margin: 16px 0; }
+.calendar-section { margin: 16px 0; }
+.calendar-row { margin: 12px 0; padding: 14px; background: var(--bg-soft, #f6f7f8); border-radius: 8px; }
+.time-row { display: flex; align-items: end; gap: 12px; margin: 10px 0; flex-wrap: wrap; }
+.time-row .field { flex: 1; min-width: 120px; }
+.preference-preview { margin: 22px 0; padding-top: 18px; border-top: 1px solid var(--border, #ddd); }
+.preview-result { padding: 14px; margin-top: 14px; border-left: 3px solid var(--accent, #36736b); background: var(--bg-soft, #f6f7f8); }
+.calendar-section .section-heading { display: flex; justify-content: space-between; align-items: center; }
+.button-row { flex-wrap: wrap; }
