@@ -7,9 +7,8 @@ type EventSchedule = {
   eventName: string;
   description?: string;
   channel?: string;
-  triggerType?: string;
   scheduledAt?: string;
-  cronExpression?: string;
+  scheduleTree?: { zone: string } | null;
 };
 
 export function EventSchedulesTable() {
@@ -66,9 +65,8 @@ export function EventSchedulesTable() {
               <th>Event Name</th>
               <th>Description</th>
               <th>Channel</th>
-              <th>Trigger Type</th>
+              <th>Schedule Time Zone</th>
               <th>Scheduled At</th>
-              <th>Cron Expression</th>
             </tr>
           </thead>
           <tbody>
@@ -77,15 +75,14 @@ export function EventSchedulesTable() {
                 <td>{item.eventName || '-'}</td>
                 <td style={{ minWidth: 220 }}>{item.description || '-'}</td>
                 <td>{item.channel || '-'}</td>
-                <td>{item.triggerType || '-'}</td>
+                <td>{item.scheduleTree?.zone || '-'}</td>
                 <td>{formatDate(item.scheduledAt)}</td>
-                <td className="mono">{item.cronExpression || '-'}</td>
               </tr>
             ))}
 
             {!loading && !schedules.length && (
               <tr>
-                <td colSpan={6} style={{ textAlign: 'center', padding: 40, color: 'var(--text-muted)' }}>
+                <td colSpan={5} style={{ textAlign: 'center', padding: 40, color: 'var(--text-muted)' }}>
                   No schedules found.
                 </td>
               </tr>
@@ -108,8 +105,7 @@ function filterSchedules(items: EventSchedule[], query: string) {
       item.eventName,
       item.description,
       item.channel,
-      item.triggerType,
-      item.cronExpression,
+      item.scheduleTree?.zone,
     ]
       .filter(Boolean)
       .join(' ')

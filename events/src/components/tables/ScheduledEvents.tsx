@@ -45,8 +45,7 @@ export function ScheduledEventsTable() {
                 <th>Fire Time</th>
                 <th>Event Name</th>
                 <th>Channel</th>
-                <th>Trigger</th>
-                <th>Cron</th>
+                <th>Schedule Time Zone</th>
                 <th>Schedule ID</th>
                 <th>Job ID</th>
               </tr>
@@ -58,7 +57,7 @@ export function ScheduledEventsTable() {
 
               {!scheduledEvents.length && (
                 <tr>
-                  <td colSpan={7} style={{ textAlign: 'center', padding: 40, color: '#475569' }}>
+                  <td colSpan={6} style={{ textAlign: 'center', padding: 40, color: '#475569' }}>
                     {error || 'No scheduled events in the next 24 hours'}
                   </td>
                 </tr>
@@ -90,8 +89,7 @@ function ScheduledEventRow({ event }: { event: ScheduledEvent }) {
         <span className="mono" style={{ color: '#fde047' }}>{event.eventName || '-'}</span>
       </td>
       <td><span className="badge badge-active">{event.channel || '-'}</span></td>
-      <td>{event.triggerType || '-'}</td>
-      <td className="mono">{event.cronExpression || '-'}</td>
+      <td>{event.scheduleTree?.zone || '-'}</td>
       <td className="mono">{event.scheduleId || '-'}</td>
       <td className="mono">{event.jobId || '-'}</td>
     </tr>

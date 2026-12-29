@@ -16,11 +16,24 @@ export interface RegisteredEvent {
   createdAt?: string;
 }
 
+export interface ScheduleNode {
+  level: 'YEAR' | 'MONTH' | 'DAY' | 'HOUR' | 'MINUTE' | 'SECOND';
+  start: number;
+  end: number;
+  daySelector?: 'DAY_OF_MONTH' | 'DAY_OF_WEEK' | null;
+  delay?: string | number;
+  frequency?: string | number | null;
+  children?: ScheduleNode[];
+}
+
+export interface ScheduleTree {
+  zone: string;
+  cadenceAnchor?: string | number | null;
+  years: ScheduleNode[];
+}
+
 export interface ScheduleConfig {
-  cronExpression: string;
-  timezone: string;
-  maxRetries: number;
-  retryDelayMs: number;
+  scheduleTree: ScheduleTree;
 }
 
 export interface ScheduledEvent {
@@ -29,10 +42,9 @@ export interface ScheduledEvent {
   jobId: string;
   eventName: string;
   channel: string;
-  triggerType: string;
   fireTime: string;
   scheduledAt: string | null;
-  cronExpression: string | null;
+  scheduleTree: ScheduleTree | null;
   status?: ScheduleStatus;
 }
 
